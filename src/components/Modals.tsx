@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ALL_STOPS, INCHARGE_CONTACTS } from '../data/buses';
-import { Colors, Radius, Shadows } from '../theme/colors';
+import { Colors, Fonts, Radius, Shadows } from '../theme/colors';
 import { useRideMap } from '../context/RideMapContext';
 
 export const RideMapModals: React.FC = () => {
@@ -28,6 +28,7 @@ export const RideMapModals: React.FC = () => {
     myStop,
     setMyStop,
     showToast,
+    theme,
   } = useRideMap();
 
   const [feedbackText, setFeedbackText] = useState('');
@@ -42,31 +43,31 @@ export const RideMapModals: React.FC = () => {
         onRequestClose={() => setContactsModalVisible(false)}
       >
         <View style={styles.backdrop}>
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
+          <View style={[styles.sheet, { backgroundColor: theme.white }]}>
+            <View style={[styles.handle, { backgroundColor: theme.borderStrong }]} />
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>Bus Incharge Contacts</Text>
-                <Text style={styles.sheetSub}>Emergency & route coordinators</Text>
+                <Text style={[styles.sheetTitle, { color: theme.textPrimary }]}>Bus Incharge Contacts</Text>
+                <Text style={[styles.sheetSub, { color: theme.textTertiary }]}>Emergency & route coordinators</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setContactsModalVisible(false)}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: theme.surfaceMuted }]}
               >
-                <Ionicons name="close" size={20} color={Colors.textSecondary} />
+                <Ionicons name="close" size={20} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
               {INCHARGE_CONTACTS.map((c) => (
-                <View key={c.id} style={styles.contactCard}>
-                  <View style={styles.contactIcon}>
-                    <Ionicons name="call" size={18} color={Colors.emeraldText} />
+                <View key={c.id} style={[styles.contactCard, { backgroundColor: theme.white, borderColor: theme.border }]}>
+                  <View style={[styles.contactIcon, { backgroundColor: theme.mintBg }]}>
+                    <Ionicons name="call" size={18} color={theme.emeraldText} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.contactName}>{c.name}</Text>
-                    <Text style={styles.contactRole}>{c.role}</Text>
-                    <Text style={styles.contactArea}>{c.area}</Text>
+                    <Text style={[styles.contactName, { color: theme.textPrimary }]}>{c.name}</Text>
+                    <Text style={[styles.contactRole, { color: theme.emeraldText }]}>{c.role}</Text>
+                    <Text style={[styles.contactArea, { color: theme.textTertiary }]}>{c.area}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.callBtn}
@@ -93,18 +94,18 @@ export const RideMapModals: React.FC = () => {
         onRequestClose={() => setCommuteModalVisible(false)}
       >
         <View style={styles.backdrop}>
-          <View style={[styles.sheet, { maxHeight: '78%' }]}>
-            <View style={styles.handle} />
+          <View style={[styles.sheet, { maxHeight: '78%', backgroundColor: theme.white }]}>
+            <View style={[styles.handle, { backgroundColor: theme.borderStrong }]} />
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>My Commute Settings</Text>
-                <Text style={styles.sheetSub}>Pick your pinned bus & preferred stop</Text>
+                <Text style={[styles.sheetTitle, { color: theme.textPrimary }]}>My Commute Settings</Text>
+                <Text style={[styles.sheetSub, { color: theme.textTertiary }]}>Pick your pinned bus & preferred stop</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setCommuteModalVisible(false)}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: theme.surfaceMuted }]}
               >
-                <Ionicons name="close" size={20} color={Colors.textSecondary} />
+                <Ionicons name="close" size={20} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -172,26 +173,33 @@ export const RideMapModals: React.FC = () => {
         onRequestClose={() => setFeedbackModalVisible(false)}
       >
         <View style={styles.backdrop}>
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
+          <View style={[styles.sheet, { backgroundColor: theme.white }]}>
+            <View style={[styles.handle, { backgroundColor: theme.borderStrong }]} />
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>Support & Feedback</Text>
-                <Text style={styles.sheetSub}>Report a bus delay, wrong stop, or issue</Text>
+                <Text style={[styles.sheetTitle, { color: theme.textPrimary }]}>Support & Feedback</Text>
+                <Text style={[styles.sheetSub, { color: theme.textTertiary }]}>Report a bus delay, wrong stop, or issue</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setFeedbackModalVisible(false)}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: theme.surfaceMuted }]}
               >
-                <Ionicons name="close" size={20} color={Colors.textSecondary} />
+                <Ionicons name="close" size={20} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <TextInput
-              style={styles.textArea}
+              style={[
+                styles.textArea,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  color: theme.textPrimary,
+                },
+              ]}
               multiline
               placeholder="Describe the bus number, stop, or delay issue..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={theme.textMuted}
               value={feedbackText}
               onChangeText={setFeedbackText}
               textAlignVertical="top"
@@ -245,12 +253,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sheetTitle: {
-    fontSize: 18,
+    fontFamily: Fonts.extraBold,
+    fontSize: 19,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
   sheetSub: {
-    fontSize: 12.5,
+    fontFamily: Fonts.regular,
+    fontSize: 13.5,
     color: Colors.textTertiary,
     marginTop: 2,
   },

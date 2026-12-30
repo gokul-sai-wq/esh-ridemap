@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Platform,
+  ActivityIndicator,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -20,9 +27,13 @@ import { RoutesScreen } from './src/screens/RoutesScreen';
 import { BusListScreen } from './src/screens/BusListScreen';
 import { AlertsScreen } from './src/screens/AlertsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 
 const RideMapShell: React.FC = () => {
-  const { activeTab, toastMessage } = useRideMap();
+  const { activeTab, toastMessage, isDarkMode, theme } = useRideMap();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 768;
+  const isMapTab = activeTab === 'map';
 
   const renderScreen = () => {
     switch (activeTab) {
@@ -42,16 +53,53 @@ const RideMapShell: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <StatusBar style="dark" backgroundColor={Colors.white} />
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.white }]}
+      edges={['top']}
+    >
+      <StatusBar
+        style={isDarkMode ? 'light' : 'dark'}
+        backgroundColor={theme.white}
+      />
       <HeaderBar />
-      <View style={styles.screenArea}>{renderScreen()}</View>
+      <View style={[styles.screenArea, { backgroundColor: theme.surface }]}>
+        <View
+          style={[
+            styles.contentFrame,
+            !isMapTab && isWide && {
+              maxWidth: width >= 1100 ? 860 : 720,
+              width: '100%',
+              alignSelf: 'center',
+              borderLeftWidth: 1,
+              borderRightWidth: 1,
+              borderColor: theme.border,
+            },
+          ]}
+        >
+          {renderScreen()}
+        </View>
+      </View>
       <BottomNavBar />
       <RideMapModals />
+      <SettingsScreen />
 
       {toastMessage && (
-        <View style={styles.toast}>
-          <Text style={styles.toastText}>{toastMessage}</Text>
+        <View
+          style={[
+            styles.toast,
+            {
+              backgroundColor: isDarkMode ? '#F3F4F6' : '#111827',
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.toastText,
+              { color: isDarkMode ? '#111827' : '#FFFFFF' },
+            ]}
+          >
+            {toastMessage}
+          </Text>
         </View>
       )}
     </SafeAreaView>
@@ -67,7 +115,7 @@ export default function App() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  // Apply Plus Jakarta Sans globally on Expo Web so all screens & inputs stay uniform
+  // Load IBM Plex Sans globally on Expo Web for crisp, professional transit typography
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     if (!document.getElementById('ridemap-google-font-link')) {
@@ -75,7 +123,7 @@ export default function App() {
       link.id = 'ridemap-google-font-link';
       link.rel = 'stylesheet';
       link.href =
-        'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+        'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
       document.head.appendChild(link);
     }
     const styleId = 'ridemap-global-font';
@@ -84,7 +132,7 @@ export default function App() {
     style.id = styleId;
     style.textContent = `
       html, body, #root, input, textarea, button, div, span {
-        font-family: 'Plus Jakarta Sans', 'PlusJakartaSans_500Medium', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         -webkit-font-smoothing: antialiased;
       }
     `;
@@ -111,11 +159,12 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.white,
   },
   screenArea: {
     flex: 1,
-    backgroundColor: Colors.surface,
+  },
+  contentFrame: {
+    flex: 1,
   },
   loader: {
     flex: 1,
@@ -127,7 +176,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 84,
     alignSelf: 'center',
-    backgroundColor: Colors.textPrimary,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: Radius.pill,
@@ -135,7 +183,6 @@ const styles = StyleSheet.create({
   },
   toastText: {
     fontFamily: Fonts.bold,
-    color: Colors.white,
-    fontSize: 12.5,
+    fontSize: 13,
   },
 });

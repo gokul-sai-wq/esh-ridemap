@@ -30,6 +30,13 @@ export default ({ config }) => {
     },
     android: {
       package: 'in.mvit.ridemap',
+      versionCode: 1,
+      permissions: [
+        'ACCESS_COARSE_LOCATION',
+        'ACCESS_FINE_LOCATION',
+        'VIBRATE',
+        'INTERNET',
+      ],
       adaptiveIcon: {
         foregroundImage: './assets/images/ridemap-logo.jpg',
         backgroundColor: '#000000',

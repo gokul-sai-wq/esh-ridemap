@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import MapView, {
   Marker,
@@ -8,10 +8,12 @@ import MapView, {
   UrlTile,
 } from 'react-native-maps';
 import Constants from 'expo-constants';
-import { Ionicons } from '@expo/vector-icons';
-import { BusRecord, MVIT_CAMPUS_COORD } from '../data/buses';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { BusRecord, LatLng, MVIT_CAMPUS_COORD } from '../data/buses';
 import { Colors, Fonts, Shadows } from '../theme/colors';
 import { MapCommand } from './StyledMapCanvas';
+import { fetchRoadRoute, RouteStep } from '../services/roadRouting';
+import { useRideMap } from '../context/RideMapContext';
 
 interface LiveMapViewProps {
   buses: BusRecord[];
@@ -19,6 +21,9 @@ interface LiveMapViewProps {
   onSelectBus: (id: string) => void;
   mapStyle: 'standard' | 'satellite';
   mapCommand: MapCommand | null;
+  followBus?: boolean;
+  onUserPan?: () => void;
+  onRouteSteps?: (steps: RouteStep[]) => void;
 }
 
 const LIGHT_MAP_STYLE = [
@@ -32,15 +37,15 @@ const LIGHT_MAP_STYLE = [
 ];
 
 const STANDARD_TILE_URL =
-  'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const SATELLITE_TILE_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
 const INITIAL_REGION: Region = {
-  latitude: 11.9335,
-  longitude: 79.745,
-  latitudeDelta: 0.14,
-  longitudeDelta: 0.25,
+  latitude: 11.9227,
+  longitude: 79.6269,
+  latitudeDelta: 0.005,
+  longitudeDelta: 0.006,
 };
 
 export const LiveMapView: React.FC<LiveMapViewProps> = ({
@@ -49,14 +54,70 @@ export const LiveMapView: React.FC<LiveMapViewProps> = ({
   onSelectBus,
   mapStyle,
   mapCommand,
+  followBus = true,
+  onUserPan,
+  onRouteSteps,
 }) => {
   const mapRef = useRef<MapView>(null);
+  const { commuteDirection } = useRideMap();
   const regionRef = useRef<Region>(INITIAL_REGION);
+  const lastCenteredBusRef = useRef<string | null>(null);
+  const [roadPathState, setRoadPathState] = useState<{ busId: string; coords: LatLng[] }>({
+    busId: '',
+    coords: [],
+  });
+  const onRouteStepsRef = useRef(onRouteSteps);
+  onRouteStepsRef.current = onRouteSteps;
   const hasGoogleKey = Boolean(Constants.expoConfig?.extra?.hasGoogleMapsKey);
+
+  const activeBusForRoute = buses.find((b) => b.id === selectedBusId) || buses[0];
+  const activeRouteKey = activeBusForRoute
+    ? `${activeBusForRoute.id}:${activeBusForRoute.path?.length ?? 0}`
+    : '';
+
+  useEffect(() => {
+    let cancelled = false;
+    const busId = activeBusForRoute?.id || '';
+    setRoadPathState({ busId, coords: [] });
+    if (!activeBusForRoute?.path || activeBusForRoute.path.length < 2) {
+      onRouteStepsRef.current?.([]);
+      return;
+    }
+    fetchRoadRoute(busId, activeBusForRoute.path).then((res) => {
+      if (!cancelled) {
+        setRoadPathState({ busId, coords: res.coordinates });
+        onRouteStepsRef.current?.(res.steps);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeRouteKey]);
+
+  useEffect(() => {
+    const activeBus = buses.find((b) => b.id === selectedBusId);
+    if (!activeBus || activeBus.status === 'nodata' || !mapRef.current) return;
+    const busChanged = lastCenteredBusRef.current !== activeBus.id;
+    if (!busChanged && !followBus) return;
+    lastCenteredBusRef.current = activeBus.id;
+
+    const next: Region = {
+      latitude: activeBus.coordinate.latitude,
+      longitude: activeBus.coordinate.longitude,
+      latitudeDelta: busChanged ? 0.005 : regionRef.current.latitudeDelta,
+      longitudeDelta: busChanged ? 0.006 : regionRef.current.longitudeDelta,
+    };
+    regionRef.current = next;
+    mapRef.current.animateToRegion(next, 320);
+  }, [buses, selectedBusId, followBus]);
 
   useEffect(() => {
     if (!mapCommand || !mapRef.current) return;
     const activeBus = buses.find((b) => b.id === selectedBusId) || buses[0];
+  const displayRoute =
+    roadPathState.busId === activeBus?.id && roadPathState.coords.length > 1
+      ? roadPathState.coords
+      : activeBus?.path || [];
 
     if (mapCommand.type === 'zoomIn') {
       const next: Region = {
@@ -94,6 +155,10 @@ export const LiveMapView: React.FC<LiveMapViewProps> = ({
   }, [mapCommand, selectedBusId, buses]);
 
   const activeBus = buses.find((b) => b.id === selectedBusId) || buses[0];
+  const displayRoute =
+    roadPathState.busId === activeBus?.id && roadPathState.coords.length > 1
+      ? roadPathState.coords
+      : activeBus?.path || [];
 
   return (
     <MapView
@@ -109,6 +174,7 @@ export const LiveMapView: React.FC<LiveMapViewProps> = ({
       }
       customMapStyle={hasGoogleKey && mapStyle === 'standard' ? LIGHT_MAP_STYLE : undefined}
       initialRegion={INITIAL_REGION}
+      onPanDrag={() => onUserPan?.()}
       onRegionChangeComplete={(r) => {
         regionRef.current = r;
       }}
@@ -128,15 +194,15 @@ export const LiveMapView: React.FC<LiveMapViewProps> = ({
         />
       )}
 
-      {activeBus?.path?.length > 1 && (
+      {displayRoute.length > 1 && (
         <>
           <Polyline
-            coordinates={activeBus.path}
+            coordinates={displayRoute}
             strokeColor="rgba(132, 219, 24, 0.28)"
             strokeWidth={11}
           />
           <Polyline
-            coordinates={activeBus.path}
+            coordinates={displayRoute}
             strokeColor={Colors.lime}
             strokeWidth={5}
           />
@@ -144,30 +210,52 @@ export const LiveMapView: React.FC<LiveMapViewProps> = ({
       )}
 
       <Marker coordinate={MVIT_CAMPUS_COORD} title="MVIT Campus">
-        <View style={styles.campusDot}>
-          <Ionicons name="school" size={12} color={Colors.white} />
+        <View
+          style={[
+            styles.campusDot,
+            commuteDirection === 'to_college' && { backgroundColor: '#EF4444' },
+          ]}
+        >
+          <Ionicons
+            name={commuteDirection === 'to_college' ? 'flag' : 'school'}
+            size={12}
+            color={Colors.white}
+          />
         </View>
       </Marker>
+
+      {commuteDirection === 'from_college' && activeBus?.stops?.[0]?.coord && (
+        <Marker
+          coordinate={activeBus.stops[0].coord}
+          title={`Destination: ${activeBus.stops[0].name}`}
+        >
+          <View style={[styles.campusDot, { backgroundColor: '#EF4444' }]}>
+            <Ionicons name="flag" size={12} color={Colors.white} />
+          </View>
+        </Marker>
+      )}
 
       {buses
         .filter((b) => b.status !== 'nodata')
         .map((bus) => {
           const selected = bus.id === selectedBusId;
-        return (
-          <Marker
-            key={bus.id}
-            coordinate={bus.coordinate}
-            onPress={() => onSelectBus(bus.id)}
-          >
-            <View
-              style={[
-                styles.busPill,
-                selected ? styles.busPillActive : styles.busPillWhite,
-              ]}
+          return (
+            <Marker
+              key={bus.id}
+              coordinate={bus.coordinate}
+              onPress={() => onSelectBus(bus.id)}
+              zIndex={selected ? 100 : 10}
             >
-              <Text style={styles.busText}>{bus.label}</Text>
-            </View>
-          </Marker>
+              <View
+                style={[
+                  styles.busPill,
+                  selected ? styles.busPillActive : styles.busPillWhite,
+                ]}
+              >
+                <MaterialCommunityIcons name="bus-side" size={14} color="#111827" />
+                <Text style={styles.busText}>{bus.number}</Text>
+              </View>
+            </Marker>
           );
         })}
     </MapView>
@@ -190,15 +278,18 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   busPill: {
-    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1.5,
     ...Shadows.floating,
   },
   busPillActive: {
-    backgroundColor: '#E5F8C5',
-    borderColor: Colors.lime,
+    backgroundColor: Colors.lime,
+    borderColor: '#FFFFFF',
   },
   busPillWhite: {
     backgroundColor: Colors.white,

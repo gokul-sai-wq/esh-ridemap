@@ -1,37 +1,82 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Fonts, Radius } from '../theme/colors';
-import { MvitCrestBadge, RideMapPinMark } from './RideMapLogo';
+import { Ionicons } from '@expo/vector-icons';
+import { Fonts, Radius } from '../theme/colors';
+import { MvitCrestBadge, RideMapPinMark, RideMapWordmark } from './RideMapLogo';
 import { useRideMap } from '../context/RideMapContext';
 
 const studentAvatar = require('../../assets/images/student-avatar.jpg');
 
 export const HeaderBar: React.FC = () => {
-  const { setActiveTab } = useRideMap();
+  const {
+    setActiveTab,
+    isDarkMode,
+    toggleDarkMode,
+    setSettingsVisible,
+    theme,
+    showToast,
+  } = useRideMap();
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.white }]}>
       <TouchableOpacity
         style={styles.brandRow}
         activeOpacity={0.8}
         onPress={() => setActiveTab('map')}
       >
-        <RideMapPinMark size={24} color={Colors.lime} />
-        <Text style={styles.brandText}>RIDEMAP</Text>
+        <RideMapPinMark size={25} color={theme.lime} cutoutColor={theme.white} />
+        <RideMapWordmark darkTextColor={theme.textPrimary} fontSize={19.5} />
       </TouchableOpacity>
 
       <View style={styles.rightRow}>
         <TouchableOpacity
-          style={styles.campusPill}
+          style={[
+            styles.campusPill,
+            { backgroundColor: theme.surfaceMuted, borderColor: theme.border },
+          ]}
           activeOpacity={0.8}
           onPress={() => setActiveTab('map')}
         >
           <MvitCrestBadge size={16} />
-          <Text style={styles.campusText}>MVIT Campus</Text>
+          <Text style={[styles.campusText, { color: theme.textPrimary }]}>MVIT</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.avatarRing}
+          style={[
+            styles.iconBtn,
+            { backgroundColor: theme.surfaceMuted, borderColor: theme.border },
+          ]}
+          activeOpacity={0.8}
+          onPress={() => {
+            toggleDarkMode();
+            showToast(!isDarkMode ? 'Dark mode enabled' : 'Light mode enabled');
+          }}
+          accessibilityLabel="Toggle dark or light mode"
+        >
+          <Ionicons
+            name={isDarkMode ? 'sunny-outline' : 'moon-outline'}
+            size={17}
+            color={theme.textPrimary}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.iconBtn,
+            { backgroundColor: theme.surfaceMuted, borderColor: theme.border },
+          ]}
+          activeOpacity={0.8}
+          onPress={() => setSettingsVisible(true)}
+          accessibilityLabel="Open settings"
+        >
+          <Ionicons name="settings-outline" size={17} color={theme.textPrimary} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.avatarRing,
+            { backgroundColor: theme.limeSoft, borderColor: theme.lime },
+          ]}
           activeOpacity={0.8}
           onPress={() => setActiveTab('profile')}
         >
@@ -48,57 +93,53 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 10,
     paddingBottom: 10,
-    backgroundColor: Colors.white,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   brandText: {
     fontFamily: Fonts.extraBold,
-    fontSize: 19.5,
+    fontSize: 20,
     fontWeight: '800',
-    color: Colors.textPrimary,
     letterSpacing: -0.4,
   },
   rightRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   campusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.white,
+    gap: 5,
     borderWidth: 1,
-    borderColor: Colors.border,
     borderRadius: Radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
   },
   campusText: {
     fontFamily: Fonts.bold,
     fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.textPrimary,
+  },
+  iconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatarRing: {
     width: 34,
     height: 34,
     borderRadius: 17,
     padding: 2,
-    backgroundColor: Colors.limeSoft,
     borderWidth: 1.5,
-    borderColor: Colors.lime,
     overflow: 'hidden',
   },
   avatar: {

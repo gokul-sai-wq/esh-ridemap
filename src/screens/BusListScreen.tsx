@@ -7,63 +7,63 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Shadows } from '../theme/colors';
+import { Colors, Fonts, Radius, Shadows } from '../theme/colors';
 import { OFFICIAL_ROUTE_BOARDS } from '../data/buses';
 import { useRideMap } from '../context/RideMapContext';
 import { MvitCrestBadge, OfficialBoardBusStrip } from '../components/RideMapLogo';
 
 export const BusListScreen: React.FC = () => {
-  const { setContactsModalVisible } = useRideMap();
+  const { setContactsModalVisible, theme } = useRideMap();
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.surface }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Header Row */}
       <View style={styles.titleRow}>
         <View>
-          <Text style={styles.title}>Bus List</Text>
-          <Text style={styles.subtitle}>Official Route Boards</Text>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>Bus List</Text>
+          <Text style={[styles.subtitle, { color: theme.textTertiary }]}>Official Route Boards</Text>
         </View>
       </View>
 
       {/* Last Updated Mint Banner */}
-      <View style={styles.updateBanner}>
+      <View style={[styles.updateBanner, { backgroundColor: theme.mintBg, borderColor: theme.mintBorder }]}>
         <View style={styles.updateRow}>
-          <Ionicons name="time-outline" size={18} color={Colors.emeraldText} />
-          <Text style={styles.updateTitle}>Last Updated Jan 12, 2026, 4:23 PM</Text>
+          <Ionicons name="time-outline" size={18} color={theme.emeraldText} />
+          <Text style={[styles.updateTitle, { color: theme.emeraldDark }]}>Last Updated Jan 12, 2026, 4:23 PM</Text>
         </View>
-        <Text style={styles.updateSub}>
+        <Text style={[styles.updateSub, { color: theme.textSecondary }]}>
           Contact Bus Incharge to update Bus List
         </Text>
         <TouchableOpacity
-          style={styles.contactBtn}
+          style={[styles.contactBtn, { backgroundColor: theme.lime }]}
           activeOpacity={0.85}
           onPress={() => setContactsModalVisible(true)}
         >
-          <Ionicons name="call-outline" size={15} color={Colors.textPrimary} />
+          <Ionicons name="call-outline" size={15} color="#111827" />
           <Text style={styles.contactBtnText}>Contact</Text>
         </TouchableOpacity>
       </View>
 
       {/* Official Route Board Cards */}
       {OFFICIAL_ROUTE_BOARDS.map((board) => (
-        <View key={board.id} style={styles.boardCard}>
+        <View key={board.id} style={[styles.boardCard, { backgroundColor: theme.white, borderColor: theme.border }]}>
           {/* Board Header */}
           <View style={styles.boardHeader}>
             <View style={styles.boardHeaderLeft}>
-              <View style={styles.smallBusIcon}>
-                <MaterialCommunityIcons name="bus" size={15} color={Colors.emeraldText} />
+              <View style={[styles.smallBusIcon, { backgroundColor: theme.mintBadgeBg }]}>
+                <MaterialCommunityIcons name="bus" size={15} color={theme.emeraldText} />
               </View>
               <MvitCrestBadge size={20} />
               <Text
                 style={[
                   styles.boardTitle,
                   board.titleColor === 'navy'
-                    ? { color: Colors.boardNavy }
-                    : { color: Colors.boardMaroon },
+                    ? { color: theme.boardNavy }
+                    : { color: theme.boardMaroon },
                 ]}
                 numberOfLines={1}
               >
@@ -71,8 +71,8 @@ export const BusListScreen: React.FC = () => {
               </Text>
             </View>
 
-            <View style={styles.datePill}>
-              <Text style={styles.datePillText}>{board.date}</Text>
+            <View style={[styles.datePill, { backgroundColor: theme.surfaceAlt }]}>
+              <Text style={[styles.datePillText, { color: theme.textPrimary }]}>{board.date}</Text>
             </View>
           </View>
 
@@ -80,10 +80,10 @@ export const BusListScreen: React.FC = () => {
           <View style={styles.rowsContainer}>
             {board.rows.map((r, idx) => (
               <View key={r.code + idx} style={styles.routeRow}>
-                <Text style={styles.routeOrigin} numberOfLines={1}>
+                <Text style={[styles.routeOrigin, { color: theme.textPrimary }]} numberOfLines={1}>
                   {r.code} - {r.origin}
                 </Text>
-                <Text style={styles.routeVia} numberOfLines={1}>
+                <Text style={[styles.routeVia, { color: theme.textSecondary }]} numberOfLines={1}>
                   - {r.via}
                 </Text>
               </View>
@@ -93,7 +93,7 @@ export const BusListScreen: React.FC = () => {
           {/* Decorative RideMap Bus Strip + Lime Departure Time Pill */}
           <View style={styles.boardFooter}>
             <OfficialBoardBusStrip />
-            <View style={styles.timePill}>
+            <View style={[styles.timePill, { backgroundColor: theme.lime }]}>
               <Text style={styles.timePillText}>{board.departureTime}</Text>
             </View>
           </View>
@@ -120,15 +120,17 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   title: {
-    fontSize: 22,
+    fontFamily: Fonts.extraBold,
+    fontSize: 23,
     fontWeight: '800',
     color: Colors.textPrimary,
     letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13.5,
+    fontFamily: Fonts.medium,
+    fontSize: 14,
     color: Colors.textTertiary,
-    marginTop: 1,
+    marginTop: 2,
   },
   backPill: {
     flexDirection: 'row',
@@ -160,12 +162,14 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   updateTitle: {
-    fontSize: 14.5,
+    fontFamily: Fonts.bold,
+    fontSize: 15,
     fontWeight: '700',
     color: Colors.emeraldDark,
   },
   updateSub: {
-    fontSize: 12.5,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     color: Colors.textSecondary,
     marginTop: 4,
     marginBottom: 10,
@@ -181,7 +185,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   contactBtnText: {
-    fontSize: 13.5,
+    fontFamily: Fonts.extraBold,
+    fontSize: 14,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
@@ -216,7 +221,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boardTitle: {
-    fontSize: 15.5,
+    fontFamily: Fonts.extraBold,
+    fontSize: 16,
     fontWeight: '900',
     letterSpacing: -0.2,
     flexShrink: 1,
@@ -228,12 +234,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xs,
   },
   datePillText: {
-    fontSize: 11,
+    fontFamily: Fonts.bold,
+    fontSize: 11.5,
     fontWeight: '700',
     color: Colors.textPrimary,
   },
   rowsContainer: {
-    gap: 5,
+    gap: 6,
     marginBottom: 10,
   },
   routeRow: {
@@ -243,13 +250,15 @@ const styles = StyleSheet.create({
   },
   routeOrigin: {
     width: '42%',
-    fontSize: 10.5,
+    fontFamily: Fonts.bold,
+    fontSize: 11.5,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
   routeVia: {
     flex: 1,
-    fontSize: 10.2,
+    fontFamily: Fonts.medium,
+    fontSize: 11,
     fontWeight: '600',
     color: Colors.textSecondary,
   },
@@ -266,6 +275,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   timePillText: {
+    fontFamily: Fonts.extraBold,
     fontSize: 13.5,
     fontWeight: '900',
     color: Colors.textPrimary,

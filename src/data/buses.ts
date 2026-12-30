@@ -38,6 +38,11 @@ export interface BusRecord {
   locationText: string;
   busImage?: string;
   seatCount?: number;
+  battery?: number;
+  accOn?: boolean;
+  isOverspeed?: boolean;
+  compassDir?: string;
+  lastUpdatedText?: string;
 }
 
 export interface OfficialBoardRow {

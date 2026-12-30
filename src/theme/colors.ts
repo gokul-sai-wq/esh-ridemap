@@ -1,20 +1,30 @@
 import { Platform } from 'react-native';
 
 export const Fonts = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semiBold: 'PlusJakartaSans_600SemiBold',
-  bold: 'PlusJakartaSans_700Bold',
-  extraBold: 'PlusJakartaSans_800ExtraBold',
-  fallback: Platform.select({
-    ios: 'System',
-    android: 'Roboto',
-    default: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  regular: Platform.select({
+    web: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    default: 'PlusJakartaSans_400Regular',
+  }),
+  medium: Platform.select({
+    web: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    default: 'PlusJakartaSans_500Medium',
+  }),
+  semiBold: Platform.select({
+    web: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    default: 'PlusJakartaSans_600SemiBold',
+  }),
+  bold: Platform.select({
+    web: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    default: 'PlusJakartaSans_700Bold',
+  }),
+  extraBold: Platform.select({
+    web: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    default: 'PlusJakartaSans_800ExtraBold',
   }),
 };
 
-export const Colors = {
-  // Core RideMap Brand Lime (matched strictly to uploaded logo & UI)
+export const LightColors = {
+  // Core RideMap Brand Lime
   lime: '#84DB18',
   limeBright: '#82E016',
   limeDeep: '#6EC212',
@@ -22,7 +32,7 @@ export const Colors = {
   limeTint: '#F2FBE3',
   limeBorder: '#C7EC8D',
 
-  // Emerald / Mint accents (ETA card, live badges, active status)
+  // Emerald / Mint accents
   emerald: '#1DA955',
   emeraldDark: '#127038',
   emeraldText: '#16793E',
@@ -57,7 +67,7 @@ export const Colors = {
   slateIconBg: '#EEF2F6',
   slateIconText: '#475569',
 
-  // Board titles (Screen 3)
+  // Board titles
   boardMaroon: '#8B262B',
   boardNavy: '#1D3F66',
 
@@ -67,6 +77,68 @@ export const Colors = {
   busYellow: '#F4C430',
   busYellowDark: '#D9A616',
 };
+
+export const DarkColors: typeof LightColors = {
+  // Core RideMap Brand Lime
+  lime: '#84DB18',
+  limeBright: '#8EE622',
+  limeDeep: '#95EC2B',
+  limeSoft: '#1E2D10',
+  limeTint: '#19250E',
+  limeBorder: '#3C5C1A',
+
+  // Emerald / Mint accents
+  emerald: '#22C55E',
+  emeraldDark: '#86EFAC',
+  emeraldText: '#4ADE80',
+  mintBg: '#0F2418',
+  mintBadgeBg: '#163523',
+  mintBorder: '#235237',
+
+  // Neutrals & surfaces (OLED-friendly deep dark matching Settings reference)
+  white: '#121417',
+  surface: '#000000',
+  surfaceMuted: '#1E2126',
+  surfaceAlt: '#262A31',
+  border: '#242830',
+  borderStrong: '#343A45',
+  divider: '#1C2027',
+
+  // Text
+  textPrimary: '#F3F4F6',
+  textSecondary: '#B3BAC5',
+  textTertiary: '#8D96A5',
+  textMuted: '#64748B',
+
+  // Status / Category icon tones
+  amberBg: '#2C220D',
+  amberText: '#FBBF24',
+  skyBg: '#0F2537',
+  skyText: '#38BDF8',
+  peachBg: '#2E1B0E',
+  peachText: '#FB923C',
+  lavenderBg: '#261638',
+  lavenderText: '#C084FC',
+  slateIconBg: '#1E232B',
+  slateIconText: '#CBD5E1',
+
+  // Board titles
+  boardMaroon: '#F87171',
+  boardNavy: '#60A5FA',
+
+  // Semantic
+  danger: '#F87171',
+  dangerBg: '#2E1414',
+  busYellow: '#F4C430',
+  busYellowDark: '#D9A616',
+};
+
+export type ThemeColors = typeof LightColors;
+export const Colors = LightColors;
+
+export function getThemeColors(isDark: boolean): ThemeColors {
+  return isDark ? DarkColors : LightColors;
+}
 
 export const Shadows = {
   card: {

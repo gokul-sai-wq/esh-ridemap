@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radius, Shadows } from '../theme/colors';
+import { Colors, Fonts, Radius, Shadows } from '../theme/colors';
 import { AppNotification, NotificationCategory } from '../data/buses';
 import { useRideMap } from '../context/RideMapContext';
 
@@ -20,6 +20,7 @@ export const AlertsScreen: React.FC = () => {
     markNotificationRead,
     selectBus,
     setActiveTab,
+    theme,
   } = useRideMap();
 
   const [filter, setFilter] = useState<AlertFilter>('all');
@@ -91,7 +92,7 @@ export const AlertsScreen: React.FC = () => {
   const renderCard = (item: AppNotification) => (
     <TouchableOpacity
       key={item.id}
-      style={styles.card}
+      style={[styles.card, { backgroundColor: theme.white, borderColor: theme.border }]}
       activeOpacity={0.82}
       onPress={() => {
         markNotificationRead(item.id);
@@ -102,23 +103,25 @@ export const AlertsScreen: React.FC = () => {
         }
       }}
     >
-      {item.unread && <View style={styles.unreadCornerDot} />}
+      {item.unread && (
+        <View style={[styles.unreadCornerDot, { backgroundColor: theme.emerald, borderColor: theme.surface }]} />
+      )}
       {renderIcon(item.iconType)}
 
       <View style={styles.cardContent}>
         <View style={styles.cardTitleRow}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
+          <Text style={[styles.cardTitle, { color: theme.textPrimary }]} numberOfLines={1}>
             {item.title}
           </Text>
-          <Text style={styles.timeAgo}>{item.timeAgo}</Text>
+          <Text style={[styles.timeAgo, { color: theme.textTertiary }]}>{item.timeAgo}</Text>
         </View>
 
-        <Text style={styles.cardBody}>{item.body}</Text>
+        <Text style={[styles.cardBody, { color: theme.textSecondary }]}>{item.body}</Text>
 
         {item.pillText && (
-          <View style={styles.etaPill}>
-            <View style={styles.etaDot} />
-            <Text style={styles.etaPillText}>{item.pillText}</Text>
+          <View style={[styles.etaPill, { backgroundColor: theme.mintBadgeBg }]}>
+            <View style={[styles.etaDot, { backgroundColor: theme.emerald }]} />
+            <Text style={[styles.etaPillText, { color: theme.emeraldDark }]}>{item.pillText}</Text>
           </View>
         )}
       </View>
@@ -126,20 +129,20 @@ export const AlertsScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.surface }]}>
       {/* Header Title Row */}
-      <View style={styles.headerRow}>
+      <View style={[styles.headerRow, { backgroundColor: theme.white }]}>
         <View style={styles.titleWrap}>
-          <Text style={styles.title}>Notifications</Text>
-          <Text style={styles.titleCount}>({notifications.length})</Text>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>Notifications</Text>
+          <Text style={[styles.titleCount, { color: theme.textTertiary }]}>({notifications.length})</Text>
         </View>
         <TouchableOpacity activeOpacity={0.7} onPress={markAllRead}>
-          <Text style={styles.markRead}>Mark all as read</Text>
+          <Text style={[styles.markRead, { color: theme.emeraldText }]}>Mark all as read</Text>
         </TouchableOpacity>
       </View>
 
       {/* Filter Pills */}
-      <View style={styles.pillsWrap}>
+      <View style={[styles.pillsWrap, { backgroundColor: theme.white, borderBottomColor: theme.divider }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -152,17 +155,27 @@ export const AlertsScreen: React.FC = () => {
                 key={pill.key}
                 activeOpacity={0.82}
                 onPress={() => setFilter(pill.key)}
-                style={[styles.pill, active && styles.pillActive]}
+                style={[
+                  styles.pill,
+                  { backgroundColor: theme.surfaceMuted },
+                  active && { backgroundColor: theme.lime },
+                ]}
               >
-                <Text style={[styles.pillText, active && styles.pillTextActive]}>
+                <Text
+                  style={[
+                    styles.pillText,
+                    { color: active ? '#111827' : theme.textPrimary },
+                    active && styles.pillTextActive,
+                  ]}
+                >
                   {pill.label}
                 </Text>
                 {pill.count !== undefined && (
-                  <View style={[styles.countCircle, active && styles.countCircleActive]}>
+                  <View style={[styles.countCircle, { backgroundColor: theme.white }]}>
                     <Text
                       style={[
                         styles.countCircleText,
-                        active && styles.countCircleTextActive,
+                        { color: active ? theme.emeraldDark : theme.textPrimary },
                       ]}
                     >
                       {pill.count}
@@ -226,18 +239,21 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontSize: 22,
+    fontFamily: Fonts.extraBold,
+    fontSize: 23,
     fontWeight: '800',
     color: Colors.textPrimary,
     letterSpacing: -0.3,
   },
   titleCount: {
+    fontFamily: Fonts.medium,
     fontSize: 16,
     fontWeight: '500',
     color: Colors.textTertiary,
   },
   markRead: {
-    fontSize: 13.5,
+    fontFamily: Fonts.bold,
+    fontSize: 14,
     fontWeight: '700',
     color: Colors.emeraldText,
   },
@@ -350,19 +366,22 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     flex: 1,
-    fontSize: 14.5,
+    fontFamily: Fonts.extraBold,
+    fontSize: 15.5,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
   timeAgo: {
-    fontSize: 12,
+    fontFamily: Fonts.medium,
+    fontSize: 12.5,
     color: Colors.textTertiary,
     fontWeight: '500',
   },
   cardBody: {
-    fontSize: 13,
+    fontFamily: Fonts.regular,
+    fontSize: 14,
     color: Colors.textSecondary,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   etaPill: {
     alignSelf: 'flex-start',

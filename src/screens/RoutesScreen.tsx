@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius } from '../theme/colors';
+import { Colors, Fonts, Radius } from '../theme/colors';
 import { BusRecord, BusStatus } from '../data/buses';
 import { useRideMap } from '../context/RideMapContext';
 
@@ -24,6 +24,7 @@ export const RoutesScreen: React.FC = () => {
     selectBus,
     myStop,
     counts,
+    theme,
   } = useRideMap();
 
   const [search, setSearch] = useState('');
@@ -66,33 +67,34 @@ export const RoutesScreen: React.FC = () => {
         <Image
           source={item.busImage ? { uri: item.busImage } : campusBusImg}
           defaultSource={campusBusImg}
-          style={styles.busThumb}
+          style={[styles.busThumb, { backgroundColor: theme.surfaceMuted }]}
           resizeMode="cover"
         />
 
         <View style={styles.cardBody}>
           <View style={styles.cardTopRow}>
-            <Text style={styles.cardTitle} numberOfLines={1}>
+            <Text style={[styles.cardTitle, { color: theme.textPrimary }]} numberOfLines={1}>
               {item.label} • {item.routeName}
             </Text>
 
             {isPinned ? (
-              <View style={styles.pinnedBadge}>
-                <Ionicons name="star" size={10} color={Colors.emeraldText} />
-                <Text style={styles.pinnedBadgeText}>PINNED</Text>
+              <View style={[styles.pinnedBadge, { backgroundColor: theme.mintBadgeBg }]}>
+                <Ionicons name="star" size={10} color={theme.emeraldText} />
+                <Text style={[styles.pinnedBadgeText, { color: theme.emeraldDark }]}>PINNED</Text>
               </View>
             ) : (
               <View
                 style={[
                   styles.statusBadge,
-                  isMoving && styles.statusBadgeMoving,
-                  isNoData && styles.statusBadgeNoData,
+                  { backgroundColor: theme.surfaceMuted },
+                  isMoving && { backgroundColor: theme.mintBadgeBg },
                 ]}
               >
                 <Text
                   style={[
                     styles.statusBadgeText,
-                    isMoving && styles.statusBadgeTextMoving,
+                    { color: theme.textSecondary },
+                    isMoving && { color: theme.emeraldDark },
                   ]}
                 >
                   {isMoving ? 'Moving' : isIdle ? 'Idle' : isNoData ? 'NoData' : 'Parked'}
@@ -101,25 +103,26 @@ export const RoutesScreen: React.FC = () => {
             )}
           </View>
 
-          <Text style={styles.plateText}>
-            No. #{item.number}  •  {item.plate}
+          <Text style={[styles.plateText, { color: theme.textSecondary }]}>
+            {item.plate}
+            {item.seatCount ? `  •  ${item.seatCount} Seats` : ''}
           </Text>
-          <Text style={styles.stopsText} numberOfLines={2}>
+          <Text style={[styles.stopsText, { color: theme.textTertiary }]} numberOfLines={3}>
             {item.stopsShort}
           </Text>
 
           <View style={styles.cardBottomRow}>
             {isPinned || isMoving ? (
-              <View style={styles.etaPill}>
-                <View style={styles.etaDot} />
-                <Text style={styles.etaPillText} numberOfLines={1}>
+              <View style={[styles.etaPill, { backgroundColor: theme.mintBg }]}>
+                <View style={[styles.etaDot, { backgroundColor: theme.emerald }]} />
+                <Text style={[styles.etaPillText, { color: theme.emeraldText }]} numberOfLines={1}>
                   Arriving in {item.etaMins} mins to {isPinned ? myStop : item.myStop}
                 </Text>
               </View>
             ) : (
               <View style={styles.parkedLine}>
-                <View style={styles.parkedDot} />
-                <Text style={styles.parkedText}>
+                <View style={[styles.parkedDot, { backgroundColor: theme.textMuted }]} />
+                <Text style={[styles.parkedText, { color: theme.textTertiary }]}>
                   {isNoData ? 'No GPS • Offline' : `Parked • ${item.locationText}`}
                 </Text>
               </View>
@@ -130,16 +133,16 @@ export const RoutesScreen: React.FC = () => {
                 style={styles.trackAction}
                 onPress={() => selectBus(item.id, true)}
               >
-                <Ionicons name="map-outline" size={14} color={Colors.emeraldText} />
-                <Text style={styles.trackActionText}>Track</Text>
+                <Ionicons name="map-outline" size={14} color={theme.emeraldText} />
+                <Text style={[styles.trackActionText, { color: theme.emeraldDark }]}>Track</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
                 style={styles.viewAction}
                 onPress={() => selectBus(item.id, true)}
               >
-                <Text style={styles.viewActionText}>View</Text>
-                <Ionicons name="chevron-forward" size={14} color={Colors.textSecondary} />
+                <Text style={[styles.viewActionText, { color: theme.textPrimary }]}>View</Text>
+                <Ionicons name="chevron-forward" size={14} color={theme.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -149,44 +152,55 @@ export const RoutesScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.surface }]}>
       {/* Title Row */}
       <View style={styles.titleRow}>
         <View>
-          <Text style={styles.title}>Bus Routes</Text>
-          <Text style={styles.subtitle}>{counts.all} total buses</Text>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>Bus Routes</Text>
+          <Text style={[styles.subtitle, { color: theme.textTertiary }]}>{counts.all} total buses</Text>
         </View>
       </View>
 
       {/* Search Vehicle Input */}
       <View style={styles.searchWrap}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={Colors.textTertiary} />
+        <View style={[styles.searchBar, { backgroundColor: theme.surfaceMuted }]}>
+          <Ionicons name="search" size={18} color={theme.textTertiary} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder="Search vehicle..."
-            placeholderTextColor={Colors.textMuted}
-            style={styles.searchInput}
+            placeholderTextColor={theme.textMuted}
+            style={[styles.searchInput, { color: theme.textPrimary }]}
           />
-          <Ionicons name="options-outline" size={19} color={Colors.textPrimary} />
+          <Ionicons name="options-outline" size={19} color={theme.textPrimary} />
         </View>
       </View>
 
       {/* Status Tabs with Counts */}
-      <View style={styles.tabsRow}>
+      <View style={[styles.tabsRow, { borderBottomColor: theme.border }]}>
         {tabs.map((tab) => {
           const active = statusTab === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.tabCell, active && styles.tabCellActive]}
+              style={[styles.tabCell, active && { borderBottomColor: theme.lime }]}
               onPress={() => setStatusTab(tab.key)}
             >
-              <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: active ? theme.emeraldText : theme.textTertiary },
+                  active && styles.tabLabelActive,
+                ]}
+              >
                 {tab.label}
               </Text>
-              <Text style={[styles.tabCount, active && styles.tabCountActive]}>
+              <Text
+                style={[
+                  styles.tabCount,
+                  { color: active ? theme.emeraldDark : theme.textPrimary },
+                ]}
+              >
                 {tab.count}
               </Text>
             </TouchableOpacity>
@@ -199,7 +213,9 @@ export const RoutesScreen: React.FC = () => {
         data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={renderBusCard}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={() => (
+          <View style={[styles.separator, { backgroundColor: theme.divider }]} />
+        )}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
@@ -221,15 +237,17 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   title: {
-    fontSize: 22,
+    fontFamily: Fonts.extraBold,
+    fontSize: 23,
     fontWeight: '800',
     color: Colors.textPrimary,
     letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontFamily: Fonts.medium,
+    fontSize: 13.5,
     color: Colors.textTertiary,
-    marginTop: 1,
+    marginTop: 2,
   },
   boardsSwitchBtn: {
     flexDirection: 'row',
@@ -262,7 +280,8 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: Fonts.medium,
+    fontSize: 14.5,
     color: Colors.textPrimary,
     paddingVertical: 0,
   },
@@ -284,17 +303,20 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.lime,
   },
   tabLabel: {
-    fontSize: 12,
+    fontFamily: Fonts.semiBold,
+    fontSize: 12.5,
     fontWeight: '600',
     color: Colors.textTertiary,
     marginBottom: 2,
   },
   tabLabelActive: {
+    fontFamily: Fonts.bold,
     color: Colors.emeraldText,
     fontWeight: '700',
   },
   tabCount: {
-    fontSize: 13.5,
+    fontFamily: Fonts.extraBold,
+    fontSize: 14,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
@@ -312,10 +334,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   busThumb: {
-    width: 68,
-    height: 54,
-    borderRadius: 10,
-    backgroundColor: Colors.surfaceMuted,
+    width: 72,
+    height: 58,
+    borderRadius: 12,
     marginTop: 2,
   },
   cardBody: {
@@ -329,7 +350,8 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     flex: 1,
-    fontSize: 15,
+    fontFamily: Fonts.extraBold,
+    fontSize: 16.5,
     fontWeight: '800',
     color: Colors.textPrimary,
   },
@@ -369,16 +391,18 @@ const styles = StyleSheet.create({
     color: Colors.emeraldDark,
   },
   plateText: {
-    fontSize: 12,
+    fontFamily: Fonts.semiBold,
+    fontSize: 13.5,
     fontWeight: '600',
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 4,
   },
   stopsText: {
-    fontSize: 12,
+    fontFamily: Fonts.regular,
+    fontSize: 13.5,
     color: Colors.textTertiary,
-    marginTop: 3,
-    lineHeight: 16,
+    marginTop: 5,
+    lineHeight: 19,
   },
   cardBottomRow: {
     flexDirection: 'row',
